@@ -27,20 +27,6 @@ jobs:
           cargo fetch --locked
           cargo build --locked -p rust-analyzer
 
-      - name: Measure actions/cache save
-        run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
-
-      - name: actions/cache save
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            target/target
-          key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Record actions/cache save
-        run: echo "actions_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Measure fast-cache save
         run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
 
@@ -55,22 +41,22 @@ jobs:
       - name: Record fast-cache save
         run: echo "fast_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Wipe the caches
-        run: rm -rf ~/.cargo/registry target/target
-
-      - name: Measure actions/cache restore
+      - name: Measure actions/cache save
         run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
 
-      - name: actions/cache restore
-        uses: actions/cache/restore@v4
+      - name: actions/cache save
+        uses: actions/cache/save@v4
         with:
           path: |
             ~/.cargo/registry
             target/target
           key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Record actions/cache restore
-        run: echo "actions_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record actions/cache save
+        run: echo "actions_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wipe the caches
+        run: rm -rf ~/.cargo/registry target/target
 
       - name: Wipe the caches again
         run: rm -rf ~/.cargo/registry target/target
@@ -85,6 +71,20 @@ jobs:
             ~/.cargo/registry
             target/target
           key: fc-bench-fast-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Measure actions/cache restore
+        run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
+
+      - name: actions/cache restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target/target
+          key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Record actions/cache restore
+        run: echo "actions_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record fast-cache restore
         run: echo "fast_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
